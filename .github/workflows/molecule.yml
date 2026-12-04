@@ -48,6 +48,8 @@ jobs:
         include:
           - scenario: default
             distro: ubuntu2604
+          - scenario: default-stale-container
+            distro: ubuntu2604
           - scenario: auth
             distro: ubuntu2604
       fail-fast: false

@@ -43,7 +43,7 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-Currently there are two testing scenarios available.
+Currently these testing scenarios are available:
 
 Both start a small web server on Browserless's own container network and have Browserless render the page it serves, because asserting that the systemd unit is active proves very little on its own: the unit is configured with `Restart=always`, which makes systemd report a crash-looping container as `active` too.
 
@@ -54,6 +54,10 @@ Tests a standard Browserless installation, with the role's defaults for authenti
 It asserts that the running Browserless reports the version which `browserless_version` pins, that the settings the scenario passes through `browserless_environment_variables_additional_variables` and `browserless_environment_variables_tz` reach the process (they differ from every default Browserless has of its own), and that Browserless really drives a browser: it fetches the probe target page over HTTP, runs JavaScript against it, screenshots an element of it and prints it to PDF.
 
 It also asserts, as a negative control rather than as an endorsement, that with no token configured every one of those endpoints — including the Chrome DevTools Protocol WebSocket — is served to an anonymous caller.
+
+### `default-stale-container`
+
+Tests that Browserless is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
 
 ### `auth`
 
