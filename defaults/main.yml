@@ -50,7 +50,7 @@ browserless_path_prefix: /
 #
 # Consumers on the same container network have to be told about it too: their
 # connection URL needs `?token=<this value>` appended.
-browserless_auth_token: ""
+browserless_environment_variables_token: ""
 
 browserless_container_image_app: chromium
 

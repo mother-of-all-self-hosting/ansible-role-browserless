@@ -93,7 +93,7 @@
 
         - name: Wait for Browserless to answer HTTP requests (up to 120s)
           ansible.builtin.uri:
-            url: "{{ browserless_probe_base_url }}/meta?token={{ browserless_auth_token }}"
+            url: "{{ browserless_probe_base_url }}/meta?token={{ browserless_environment_variables_token }}"
             return_content: true
           register: browserless_meta
           until: browserless_meta.status == 200
@@ -106,20 +106,20 @@
             fail_msg: "Browserless reports {{ browserless_meta.json.version | default('none') }}, expected {{ browserless_defaults.browserless_version }}"
             success_msg: "Browserless reports {{ browserless_meta.json.version }}"
 
-        # The token being echoed back is what proves that `browserless_auth_token`
+        # The token being echoed back is what proves that `browserless_environment_variables_token`
         # travelled through the role's `env` template into the running process,
         # rather than the process merely having come up with authentication off.
         - name: Retrieve the Browserless runtime configuration
           ansible.builtin.uri:
-            url: "{{ browserless_probe_base_url }}/config?token={{ browserless_auth_token }}"
+            url: "{{ browserless_probe_base_url }}/config?token={{ browserless_environment_variables_token }}"
             return_content: true
           register: browserless_config
 
         - name: Assert Browserless is running with the token the role configured
           ansible.builtin.assert:
-            that: browserless_config.json.token == browserless_auth_token
+            that: browserless_config.json.token == browserless_environment_variables_token
             fail_msg: "Browserless reports token {{ browserless_config.json.token }}, not the configured one"
-            success_msg: "Browserless is running with the token that browserless_auth_token names"
+            success_msg: "Browserless is running with the token that browserless_environment_variables_token names"
 
         # The negative controls. Each of these succeeds in the `default` scenario,
         # where no token is configured, so a token that failed to reach the process
@@ -138,7 +138,7 @@
 
         - name: Request Browserless metadata with the wrong token
           ansible.builtin.uri:
-            url: "{{ browserless_probe_base_url }}/meta?token=not-{{ browserless_auth_token }}"
+            url: "{{ browserless_probe_base_url }}/meta?token=not-{{ browserless_environment_variables_token }}"
             status_code: [200, 401]
           register: browserless_meta_wrong_token
 
@@ -181,7 +181,7 @@
         # has stopped working. The marker only exists on the probe target page.
         - name: Have Browserless fetch and render the probe target page with the token
           ansible.builtin.uri:
-            url: "{{ browserless_probe_base_url }}/content?token={{ browserless_auth_token }}"
+            url: "{{ browserless_probe_base_url }}/content?token={{ browserless_environment_variables_token }}"
             method: POST
             body_format: json
             body:

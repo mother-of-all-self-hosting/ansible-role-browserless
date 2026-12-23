@@ -111,7 +111,7 @@
           delay: 5
 
         # A negative control on this role's default posture rather than an
-        # endorsement of it: with `browserless_auth_token` empty, Browserless
+        # endorsement of it: with `browserless_environment_variables_token` empty, Browserless
         # authenticates nothing. The `auth` scenario covers the other half - that
         # setting the variable does turn authentication on.
         - name: Assert Browserless serves an anonymous caller when no token is configured

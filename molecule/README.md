@@ -61,7 +61,7 @@ Tests that Browserless is still considered to need a restart when its configurat
 
 ### `auth`
 
-Tests an installation with `browserless_auth_token` set.
+Tests an installation with `browserless_environment_variables_token` set.
 
 It asserts that the token reaches the process (Browserless echoes it back through `GET /config`), that requests carrying no token or the wrong token are refused with `401`, that the CDP WebSocket endpoint refuses them too, and that a caller presenting the token still gets a rendering of the probe target page.
 

@@ -82,7 +82,7 @@ browserless_container_labels_traefik_middleware_basic_auth_enabled: false
 If HTTP Basic authentication is not enabled, it is recommended to have the Browserless instance require a token for authentication. To do so, add the following configuration to your `vars.yml` file. The value can be generated with `pwgen -s 64 1` or in another way.
 
 ```yaml
-browserless_auth_token: TOKEN_HERE
+browserless_environment_variables_token: TOKEN_HERE
 ```
 
 >[!NOTE]

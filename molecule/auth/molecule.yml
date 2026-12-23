@@ -56,7 +56,7 @@ provisioner:
         # The subject of this scenario. The `default` scenario leaves it empty
         # and asserts that Browserless then serves everyone; here it is set,
         # and every assertion is about the difference that makes.
-        browserless_auth_token: molecule-auth-token-2b7d41
+        browserless_environment_variables_token: molecule-auth-token-2b7d41
 
         # Published so that the verification can talk to Browserless without
         # needing a container of its own on Browserless's network.
