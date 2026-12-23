@@ -11,7 +11,7 @@ SPDX-FileCopyrightText: 2022 Warren Bailey
 SPDX-FileCopyrightText: 2023 Antonis Christofides
 SPDX-FileCopyrightText: 2023 Felix Stupp
 SPDX-FileCopyrightText: 2023 Pierre 'McFly' Marty
-SPDX-FileCopyrightText: 2024 - 2025 Suguru Hirahara
+SPDX-FileCopyrightText: 2024 - 2026 Suguru Hirahara
 
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
@@ -46,32 +46,9 @@ browserless_enabled: true
 ########################################################################
 ```
 
-### Requiring a token (recommended)
-
-Browserless does not authenticate anything unless it is given a token. Out of the box this role does not set one, which is what Browserless itself does too, and it keeps the instance usable by services on the same container network without any further configuration.
-
-That default is only defensible while the instance is reachable from the container network alone, because every endpoint is served to whoever can reach it:
-
-- `/content`, `/screenshot` and `/pdf` fetch and render whatever URL they are handed, from inside the container networks Browserless is attached to — so a caller can use it to reach services which are not published to the internet at all
-- `/function` runs JavaScript supplied in the request body
-- `ws://…/chromium` hands out a Chrome DevTools Protocol session, with the same reach
-
-To require a token, add the following configuration to your `vars.yml` file. Make sure to replace `TOKEN_HERE` with a secret value of your own (e.g. one generated with `pwgen -s 64 1`).
-
-```yaml
-browserless_auth_token: TOKEN_HERE
-```
-
-Unauthenticated requests are then answered with `401 Unauthorized`, and callers have to present the token as a `token` query parameter, an `Authorization: Bearer` header or an `X-API-Key` header.
-
-**Note**: setting a token also changes what the services connecting to Browserless need to be told — their connection URL has to carry `?token=TOKEN_HERE`. Services which a playbook wires up to Browserless automatically (such as Karakeep, RSS-Bridge and RSSHub) are not adjusted for you.
-
 ### Exposing the instance (optional)
 
 By default, the Browserless instance is not exposed externally, as it is mainly intended to be used in the internal network, connected to other services.
-
->[!WARNING]
-> Do not expose Browserless publicly without either setting `browserless_auth_token` (refer to [this section](#requiring-a-token-recommended)) or enabling basic authentication (`browserless_container_labels_traefik_middleware_basic_auth_enabled`). Without one of the two, anyone who finds the hostname can have your server fetch arbitrary URLs and run arbitrary JavaScript on your behalf. The role prints a warning during installation when it detects this combination.
 
 To expose it to the internet, add the following configuration to your `vars.yml` file. Make sure to replace `example.com` with your own value.
 
@@ -84,6 +61,32 @@ browserless_container_labels_traefik_enabled: true
 After adjusting the hostname, make sure to adjust your DNS records to point the domain to your server.
 
 **Note**: hosting Browserless under a subpath (by configuring the `browserless_path_prefix` variable) does not seem to be possible due to Browserless's technical limitations.
+
+#### Configuring HTTP Basic authentication
+
+This role is configured to enable the HTTP Basic authentication on Traefik by default, considering the nature of the service. Refer to [this page](https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/basicauth/) on the Traefik's documentation for details.
+
+You can use `htpasswd` to generate the user and password pair, which needs to be set to `browserless_container_labels_traefik_middleware_basic_auth_users`.
+
+If another authentication service is used, a token is used for authentication, or authentication is not required at all, you can disable it by adding the following configuration to your `vars.yml` file:
+
+```yaml
+browserless_container_labels_traefik_middleware_basic_auth_enabled: false
+```
+
+>[!WARNING]
+> Without authentication, anyone who finds the hostname can have your server fetch arbitrary URLs and run arbitrary JavaScript on your behalf.
+
+#### Setting a token
+
+If HTTP Basic authentication is not enabled, it is recommended to have the Browserless instance require a token for authentication. To do so, add the following configuration to your `vars.yml` file. The value can be generated with `pwgen -s 64 1` or in another way.
+
+```yaml
+browserless_auth_token: TOKEN_HERE
+```
+
+>[!NOTE]
+> Setting a token changes the URL to which the services to connect to use the Browserless instance; their connection URL needs `?token=TOKEN_HERE` as a suffix.
 
 ### Extending the configuration
 

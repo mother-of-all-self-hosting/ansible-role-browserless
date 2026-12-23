@@ -72,8 +72,7 @@
           (`browserless_auth_token`) nor basic authentication
           (`browserless_container_labels_traefik_middleware_basic_auth_enabled`) configured.
           Browserless does not authenticate requests unless a token is set, so anyone who can reach that hostname can
-          make it fetch and render arbitrary URLs (`/content`, `/screenshot`, `/pdf`) - including addresses that are
-          only reachable from your server - and execute arbitrary JavaScript on it (`/function`).
+          make it fetch and render arbitrary URLs and execute arbitrary JavaScript on it.
           Set `browserless_auth_token` to a secret value, and append `?token=<that value>` to the URL that each
           service connecting to Browserless is configured with.
       when: "not browserless_auth_token and not browserless_container_labels_traefik_middleware_basic_auth_enabled | bool"
