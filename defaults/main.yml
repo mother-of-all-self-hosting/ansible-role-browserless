@@ -35,23 +35,6 @@ browserless_hostname: ""
 # technical limitations.
 browserless_path_prefix: /
 
-# The token that callers must present to use this Browserless instance,
-# as the `token` query parameter, an `Authorization: Bearer` header or an
-# `X-API-Key` header.
-#
-# Browserless does not authenticate anything unless a token is configured.
-# With this left empty, every endpoint is served to whoever can reach the
-# container - including `/content` and `/screenshot`, which fetch and render
-# any URL reachable from it, and `/function`, which runs caller-supplied
-# JavaScript. An instance reachable from the internet without a token is an
-# open proxy into the networks the container sits on, so set a token (or keep
-# `browserless_container_labels_traefik_middleware_basic_auth_enabled` on)
-# whenever `browserless_hostname` points at a public name.
-#
-# Consumers on the same container network have to be told about it too: their
-# connection URL needs `?token=<this value>` appended.
-browserless_environment_variables_token: ""
-
 browserless_container_image_app: chromium
 
 browserless_container_image: "{{ browserless_container_image_registry_prefix }}browserless/{{ browserless_container_image_app }}:{{ browserless_container_image_tag }}"
@@ -227,6 +210,11 @@ browserless_container_cleanup_command: |
 
 # Specify the timezone
 browserless_environment_variables_tz: UTC
+
+# Specify the token that callers must present to use this Browserless instance,
+# as the `token` query parameter, an `Authorization: Bearer` header or an
+# `X-API-Key` header.
+browserless_environment_variables_token: ""
 
 # Additional environment variables.
 browserless_environment_variables_additional_variables: ""
