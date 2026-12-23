@@ -216,6 +216,10 @@ browserless_environment_variables_tz: UTC
 # `X-API-Key` header.
 browserless_environment_variables_token: ""
 
+# Specify log level
+# Valid values: trace, debug, info, warn, error, fatal, silent
+browserless_environment_variables_log_level: info
+
 # Additional environment variables.
 browserless_environment_variables_additional_variables: ""
 
