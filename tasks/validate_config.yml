@@ -65,14 +65,14 @@
     # POST a URL to `/content` or `/screenshot` and have it fetched from
     # inside the container networks Browserless is attached to, or POST
     # JavaScript to `/function` and have it run there.
-    - name: Warn if Browserless is exposed publicly without authentication
-      ansible.builtin.debug:
-        msg: >-
-          WARNING: Browserless is exposed at `{{ browserless_container_labels_traefik_hostname }}` with neither a token
-          (`browserless_environment_variables_token`) nor basic authentication
-          (`browserless_container_labels_traefik_middleware_basic_auth_enabled`) configured.
-          Browserless does not authenticate requests unless a token is set, so anyone who can reach that hostname can
-          make it fetch and render arbitrary URLs and execute arbitrary JavaScript on it.
-          Set `browserless_environment_variables_token` to a secret value, and append `?token=<that value>` to the URL that each
-          service connecting to Browserless is configured with.
+    - name: Inject a message that Browserless is exposed publicly without authentication
       when: "not browserless_environment_variables_token and not browserless_container_labels_traefik_middleware_basic_auth_enabled | bool"
+      ansible.builtin.set_fact:
+        devture_playbook_runtime_messages_list: |
+          {{
+            devture_playbook_runtime_messages_list | default([])
+            +
+            [
+              "WARNING: Browserless is exposed at `" + browserless_container_labels_traefik_hostname + "` with neither a token (`browserless_environment_variables_token`) nor basic authentication (`browserless_container_labels_traefik_middleware_basic_auth_enabled`) configured. Browserless does not authenticate requests unless a token is set, so anyone who can reach that hostname can make it fetch and render arbitrary URLs and execute arbitrary JavaScript on it. Set `browserless_environment_variables_token` to a secret value, and append `?token=<that value>` to the URL that each service connecting to Browserless is configured with."
+            ]
+          }}
